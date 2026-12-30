@@ -12,6 +12,7 @@ import '../core/theme.dart';
 import '../models.dart';
 import '../services/services.dart';
 import '../services/translation_service.dart';
+import 'ai_recommender.dart';
 import 'app_page.dart';
 import 'common.dart';
 import 'net_image.dart';
@@ -27,6 +28,7 @@ class Header extends StatefulWidget {
 class HeaderState extends State<Header> {
   final _query = TextEditingController();
   final _focus = FocusNode();
+  final _searchLink = LayerLink();
   List<Manga> _results = [];
   bool _mobileSearch = false, _notices = false, _started = false;
   Timer? _debounce;
@@ -137,10 +139,13 @@ class HeaderState extends State<Header> {
           Positioned.fill(top: top, child: _mobileSuggestions(context)),
         if (!compact && _focus.hasFocus && _results.isNotEmpty)
           Positioned(
-            top: top - 6,
-            right: 206,
             width: 320,
-            child: _desktopSuggestions(context),
+            child: CompositedTransformFollower(
+              link: _searchLink,
+              targetAnchor: Alignment.bottomLeft,
+              offset: const Offset(0, 4),
+              child: _desktopSuggestions(context),
+            ),
           ),
         if (_notices && !mobile)
           Positioned(
@@ -164,6 +169,8 @@ class HeaderState extends State<Header> {
     onPressed: onTap,
     tooltip: context.tr(label),
     constraints: const BoxConstraints(minWidth: 40, minHeight: 40),
+    // Đủ chỗ cho nút AI trên điện thoại hẹp.
+    style: const ButtonStyle(tapTargetSize: MaterialTapTargetSize.shrinkWrap),
     icon: Badge(
       isLabelVisible: dot,
       smallSize: 8,
@@ -178,35 +185,52 @@ class HeaderState extends State<Header> {
       children: [
         _icon(I.menu, 'Mở menu', widget.onMenu),
         const SizedBox(width: 4),
-        InkWell(
-          onTap: () => context.go('/'),
-          borderRadius: BorderRadius.circular(20),
-          child: Row(
-            children: [
-              ClipOval(
-                child: Image.asset(
-                  'assets/images/app_icon.png',
-                  width: 40,
-                  height: 40,
-                  excludeFromSemantics: true,
-                ),
+        Expanded(
+          child: Align(
+            alignment: Alignment.centerLeft,
+            child: InkWell(
+              onTap: () => context.go('/'),
+              borderRadius: BorderRadius.circular(20),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                spacing: 4,
+                children: [
+                  ClipOval(
+                    child: Image.asset(
+                      'assets/images/app_icon.png',
+                      width: 40,
+                      height: 40,
+                      excludeFromSemantics: true,
+                    ),
+                  ),
+                  const Flexible(
+                    child: Text(
+                      'Raiku',
+                      maxLines: 1,
+                      softWrap: false,
+                      overflow: TextOverflow.clip,
+                      style: TextStyle(
+                        fontFamily: 'Caveat',
+                        fontSize: 25,
+                        letterSpacing: .6,
+                        color: C.sakura,
+                      ),
+                    ),
+                  ),
+                ],
               ),
-              const SizedBox(width: 4),
-              const Text(
-                'Raiku',
-                style: TextStyle(
-                  fontFamily: 'Caveat',
-                  fontSize: 25,
-                  letterSpacing: .6,
-                  color: C.sakura,
-                ),
-              ),
-            ],
+            ),
           ),
         ),
-        const Spacer(),
         if (!context.compact)
-          SizedBox(width: 320, height: 38, child: _searchField(context))
+          CompositedTransformTarget(
+            link: _searchLink,
+            child: SizedBox(
+              width: 320,
+              height: 38,
+              child: _searchField(context),
+            ),
+          )
         else
           _icon(
             I.search,
@@ -224,6 +248,8 @@ class HeaderState extends State<Header> {
             stroke: 2,
           ),
         if (!context.compact) const SizedBox(width: 8),
+        const AiButton(),
+        if (wide) const SizedBox(width: 4),
         if (wide) ...[
           _icon(I.heart, 'Yêu thích', () => context.go('/follow'), stroke: 1.5),
           _icon(
@@ -251,6 +277,9 @@ class HeaderState extends State<Header> {
           builder: (context, _) => app.auth.isLoggedIn
               ? IconButton(
                   tooltip: context.tr('Tài khoản'),
+                  style: const ButtonStyle(
+                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  ),
                   onPressed: () => context.go('/account'),
                   constraints: const BoxConstraints(
                     minWidth: 40,

@@ -1,9 +1,13 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_truyen/pages/admin_page.dart';
 import 'package:flutter_truyen/pages/reader_page.dart';
+import 'package:flutter_truyen/services/ai_service.dart';
 import 'package:flutter_truyen/services/services.dart';
+import 'package:flutter_truyen/widgets/ai_recommender.dart';
 import 'package:flutter_truyen/widgets/manga_card.dart';
 
 import 'fake_server.dart';
@@ -49,6 +53,86 @@ void main() {
       expect(failures, isEmpty);
     });
   }
+
+  testWidgets('AI gợi ý: chọn mẫu, xem kết quả, mở truyện', (tester) async {
+    await tester.launch(server, '/genre');
+    await tester.tap(find.byType(AiButton));
+    await tester.settle();
+    expect(find.text('Ba bộ hợp với bạn'), findsNothing);
+    await tester.tap(find.text('Đã hoàn thành'));
+    await tester.settle();
+    expect(server.bodies['POST /api/ai/recommend'], {
+      'prompt': 'Gợi ý những bộ truyện hay đã hoàn thành để mình đọc liền mạch',
+    });
+    expect(find.text('Ba bộ hợp với bạn'), findsOneWidget);
+    expect(find.text('95% phù hợp'), findsNWidgets(2));
+    expect(find.text('Đa thể loại • Đang tiến hành'), findsOneWidget);
+
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await tester.settle();
+    expect(find.text('Ba bộ hợp với bạn'), findsNothing);
+    await tester.tap(find.byType(AiButton));
+    await tester.settle();
+    expect(find.text('Ba bộ hợp với bạn'), findsOneWidget);
+
+    await tester.tap(find.textContaining('Lý do chọn truyện 3 '));
+    await tester.settle();
+    expect(find.text('Ba bộ hợp với bạn'), findsNothing);
+    expect(find.text('Danh sách chương (2)'), findsOneWidget);
+    await tester.close();
+  });
+
+  testWidgets('AI gợi ý: báo lỗi rồi thử lại, mở từ menu', (tester) async {
+    server.aiError = 404;
+    await tester.launch(server, '/', size: const Size(375, 812));
+    await tester.tap(find.byTooltip('Mở menu'));
+    await tester.settle();
+    await tester.tap(find.text('Gợi ý truyện AI'));
+    await tester.settle();
+    final input = find.byType(TextField);
+    await tester.enterText(input, '   ');
+    await tester.settle();
+    await tester.tap(find.text('Tìm truyện'), warnIfMissed: false);
+    await tester.settle();
+    expect(server.calls, isNot(contains('POST /api/ai/recommend')));
+    await tester.enterText(input, 'truyện vui');
+    await tester.settle();
+    await tester.tap(find.text('Tìm truyện'));
+    await tester.settle();
+    expect(find.text(AiService.unreachable), findsOneWidget);
+    server.aiError = null;
+    await tester.tap(find.text('Tìm truyện'));
+    await tester.settle();
+    expect(find.text(AiService.unreachable), findsNothing);
+    expect(find.text('95% phù hợp'), findsNWidgets(2));
+    await tester.close();
+  });
+
+  testWidgets('AI gợi ý vừa khung ở mọi ngôn ngữ', (tester) async {
+    for (final size in const [
+      Size(320, 568),
+      Size(568, 320),
+      Size(1440, 900),
+    ]) {
+      for (final locale in const ['vi', 'en', 'ja', 'zh']) {
+        await tester.launch(server, '/', size: size);
+        app.settings.update({'locale': locale});
+        await tester.settle();
+        await tester.tap(find.byType(AiButton));
+        await tester.settle();
+        final chip = find.byType(OutlinedButton).first;
+        final gate = server.aiGate = Completer();
+        await tester.tap(chip);
+        await tester.settle();
+        expect(find.byType(LinearProgressIndicator), findsOneWidget);
+        gate.complete();
+        await tester.settle();
+        expect(app.ai.picks, hasLength(2));
+        expect(tester.takeException(), isNull, reason: '$size $locale');
+        await tester.close();
+      }
+    }
+  });
 
   testWidgets('tìm kiếm, mở truyện và theo dõi', (tester) async {
     await tester.launch(server, '/search?q=số 12');

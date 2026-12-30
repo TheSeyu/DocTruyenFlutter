@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
@@ -27,6 +28,12 @@ class FakeServer {
   final bodies = <String, dynamic>{};
   String role = 'reader';
   int settingsPuts = 0;
+
+  /// Mã lỗi trả về cho AI gợi ý, null là thành công.
+  int? aiError;
+
+  /// Giữ câu trả lời của AI để kiểm tra trạng thái đang tải.
+  Completer<void>? aiGate;
 
   static const user = {'id': 'u1', 'email': 'doc@example.com'};
   Map<String, dynamic> get userJson => {
@@ -115,6 +122,23 @@ class FakeServer {
       case ['library', 'history', _]:
       case ['reads', _, _]:
         return json({});
+      case ['ai', 'recommend']:
+        await aiGate?.future;
+        if (aiError case final code?) return json({'message': 'Lỗi AI'}, code);
+        return json({
+          'model': 'test',
+          'summary': 'Ba bộ hợp với bạn',
+          'recommendations': [
+            for (final i in [3, 31])
+              {
+                ...manga(i, genres: i == 31 ? '' : 'Hành Động, Drama'),
+                'match_score': 95,
+                'reason':
+                    'Lý do chọn truyện $i vì nhịp truyện nhanh và cuốn hút',
+                'latest_chapter_number': i == 31 ? null : 2.0,
+              },
+          ],
+        });
       case ['trending']:
         return json({
           'data': [
