@@ -7,7 +7,6 @@ import 'package:hive_ce_flutter/hive_ce_flutter.dart';
 
 import '../core/api.dart';
 import '../core/store.dart';
-import 'ai_service.dart';
 import 'auth_service.dart';
 import 'library_service.dart';
 import 'manga_service.dart';
@@ -27,7 +26,6 @@ class Services {
     notices = NotificationService(api, auth, settings);
     i18n = TranslationService(settings);
     manga = MangaService(api, offline);
-    ai = AiService(api);
   }
 
   static Future<Services> open() async {
@@ -55,7 +53,6 @@ class Services {
   late final NotificationService notices;
   late final TranslationService i18n;
   late final MangaService manga;
-  late final AiService ai;
 
   /// Việc chạy nền: kiểm tra phiên, đồng bộ khi có mạng lại, hỏi thông báo mỗi phút.
   void start() {

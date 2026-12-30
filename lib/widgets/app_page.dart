@@ -10,7 +10,6 @@ import '../core/nav.dart';
 import '../core/theme.dart';
 import '../services/services.dart';
 import '../services/translation_service.dart';
-import 'ai_recommender.dart';
 import 'common.dart';
 import 'header.dart';
 
@@ -160,15 +159,8 @@ class _Sidebar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final path = context.location.path;
-    Widget item(
-      String to,
-      String label, {
-      String? icon,
-      IconData? symbol,
-      VoidCallback? onTap,
-    }) {
-      final active =
-          onTap == null && (to == '/' ? path == '/' : path.startsWith(to));
+    Widget item(String to, String label, {String? icon, IconData? symbol}) {
+      final active = to == '/' ? path == '/' : path.startsWith(to);
       final color = active ? C.sakura : (icon == null ? Colors.white : C.g300);
       return Padding(
         padding: const EdgeInsets.only(bottom: 4),
@@ -180,7 +172,6 @@ class _Sidebar extends StatelessWidget {
             hoverColor: C.white(.05),
             onTap: () {
               onClose();
-              if (onTap != null) return onTap();
               if (path != to) context.go(to);
             },
             child: Padding(
@@ -229,12 +220,6 @@ class _Sidebar extends StatelessWidget {
               item('/', 'Trang chủ', icon: I.home),
               item('/genre', 'Thể loại', icon: I.grid),
               item('/trending', 'Truyện hot', icon: I.fire),
-              item(
-                '',
-                'Gợi ý truyện AI',
-                icon: I.sparkle,
-                onTap: () => openAiRecommender(context),
-              ),
               Container(
                 height: 1,
                 color: C.white(.1),
