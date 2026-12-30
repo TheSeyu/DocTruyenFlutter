@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <base href="$FLUTTER_BASE_HREF">
+  <meta charset="UTF-8">
+  <meta name="description" content="Raiku - Đọc truyện tranh online">
+  <meta name="theme-color" content="#111319">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Raiku">
+  <link rel="apple-touch-icon" href="icons/Icon-192.png">
+  <link rel="icon" type="image/png" href="favicon.png"/>
+  <title>Raiku - Đọc truyện tranh online</title>
+  <link rel="manifest" href="manifest.json">
+  <style>body{margin:0;background:#111319}</style>
+</head>
+<body>
+  <script src="flutter_bootstrap.js" async></script>
+  <script>
+    // Lưu phần vỏ ứng dụng để mở lại khi mất mạng. Không chạy ở chế độ dev.
+    if ('serviceWorker' in navigator && location.port !== '5173') {
+      addEventListener('load', async () => {
+        if (!await navigator.serviceWorker.register('sw.js').catch(() => null)) return;
+        const reg = await navigator.serviceWorker.ready;
+        const send = () => reg.active.postMessage(
+          performance.getEntriesByType('resource').map((e) => e.name));
+        setTimeout(send, 3000);
+        setTimeout(send, 15000);
+      });
+    }
+  </script>
+</body>
+</html>

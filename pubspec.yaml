@@ -1,0 +1,59 @@
+name: flutter_truyen
+description: "Raiku - Đọc truyện tranh online, bản Flutter của DocTruyen-Flask."
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.13.3
+
+dependencies:
+  connectivity_plus: ^7.3.2
+  file_picker: ^13.6.3
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  flutter_svg: ^2.6.0
+  flutter_web_plugins:
+    sdk: flutter
+  go_router: ^18.2.1
+  hive_ce: ^2.28.1
+  hive_ce_flutter: ^2.8.0
+  http: ^1.7.0
+  url_launcher: ^6.3.3
+  web: ^1.1.2
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/images/
+    - assets/demo-pages/
+    - assets/i18n/
+    - assets/fonts/roboto_license.txt
+  fonts:
+    - family: Poppins
+      fonts:
+        - asset: assets/fonts/poppins-latin-400.ttf
+        - {asset: assets/fonts/poppins-latin-500.ttf, weight: 500}
+        - {asset: assets/fonts/poppins-latin-600.ttf, weight: 600}
+        - {asset: assets/fonts/poppins-latin-700.ttf, weight: 700}
+    # Bản web tách ký tự Latin mở rộng thành file riêng; Flutter dùng làm font dự phòng.
+    - family: PoppinsExt
+      fonts:
+        - asset: assets/fonts/poppins-latin-ext-400.ttf
+        - {asset: assets/fonts/poppins-latin-ext-500.ttf, weight: 500}
+        - {asset: assets/fonts/poppins-latin-ext-600.ttf, weight: 600}
+        - {asset: assets/fonts/poppins-latin-ext-700.ttf, weight: 700}
+    - family: Roboto
+      fonts:
+        - asset: assets/fonts/roboto-regular.ttf
+        - {asset: assets/fonts/roboto-medium.ttf, weight: 500}
+        - {asset: assets/fonts/roboto-bold.ttf, weight: 700}
+    - family: Caveat
+      fonts:
+        - asset: assets/fonts/caveat-latin-400.ttf

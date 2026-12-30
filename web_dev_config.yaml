@@ -1,0 +1,10 @@
+# flutter run -d chrome tự chuyển /api và /media sang server Flask.
+server:
+  port: 5173
+  proxy:
+    - target: "http://127.0.0.1:5000/"
+      prefix: "/api/"
+      replace: "/api/"
+    - target: "http://127.0.0.1:5000/"
+      prefix: "/media/"
+      replace: "/media/"
